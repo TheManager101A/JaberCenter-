@@ -16,9 +16,9 @@ export function imageError(file: unknown): string | null {
 export async function storeImage(db: SupabaseClient, file: File, folder: string): Promise<{ url?: string; error?: string }> {
   const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
   const path = `${folder}/${randomUUID()}.${ext}`;
-  const up = await db.storage.from("products").upload(path, file, { contentType: file.type });
+  const up = await db.storage.from("jc-products").upload(path, file, { contentType: file.type });
   if (up.error) return { error: "ما قدرت أرفع الصورة، جرّب مرة ثانية" };
-  return { url: db.storage.from("products").getPublicUrl(path).data.publicUrl };
+  return { url: db.storage.from("jc-products").getPublicUrl(path).data.publicUrl };
 }
 
 /** Files from a multi-file input, ignoring the empty entry browsers send when nothing was chosen. */

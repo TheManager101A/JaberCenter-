@@ -11,8 +11,8 @@ async function Content() {
   const db = await createServerSupabase();
   const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
   const [{ data: emps }, { data: att }] = await Promise.all([
-    db.from("employees").select("id, full_name, phone, job_title, hourly_rate, monthly_salary, active").order("full_name"),
-    db.from("attendance").select("employee_id, check_in, check_out").gte("check_in", monthStart.toISOString()).limit(5000),
+    db.from("jc_employees").select("id, full_name, phone, job_title, hourly_rate, monthly_salary, active").order("full_name"),
+    db.from("jc_attendance").select("employee_id, check_in, check_out").gte("check_in", monthStart.toISOString()).limit(5000),
   ]);
   const hours = new Map<string, number>(); const present = new Set<string>();
   for (const a of att ?? []) {

@@ -10,7 +10,7 @@ async function Content() {
   const db = await createServerSupabase();
   const [status, { data: sessions }] = await Promise.all([
     cashStatus(),
-    db.from("cash_sessions").select("id, opened_at, closed_at, opening_cash, expected_cash, counted_cash, staff(full_name)").order("opened_at", { ascending: false }).limit(30),
+    db.from("jc_cash_sessions").select("id, opened_at, closed_at, opening_cash, expected_cash, counted_cash, staff:jc_staff(full_name)").order("opened_at", { ascending: false }).limit(30),
   ]);
   type S = { id: string; opened_at: string; closed_at: string | null; opening_cash: number; expected_cash: number | null; counted_cash: number | null; staff: { full_name: string } | null };
   const fmt = (d: string) => new Date(d).toLocaleString("ar-EG-u-nu-latn", { dateStyle: "short", timeStyle: "short" });

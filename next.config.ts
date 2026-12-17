@@ -6,8 +6,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   images: {
     remotePatterns: [
-      { protocol: "https", hostname: "cdn.treesal.com" },
-      { protocol: "https", hostname: "rpsyarojyavqftletjhr.supabase.co", pathname: "/storage/v1/object/public/**" },
+      { protocol: "https", hostname: "xgwysrsabskzinsjytdw.supabase.co", pathname: "/storage/v1/object/public/**" },
     ],
   },
   experimental: { serverActions: { bodySizeLimit: "6mb" } },

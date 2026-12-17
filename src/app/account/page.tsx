@@ -22,9 +22,9 @@ async function Content() {
   }
   const staff = await getStaff();
   if (staff) redirect(staff.mustChangePassword ? "/admin/change-password" : staff.role === "cashier" ? "/admin/pos" : "/admin");
-  const { data: c } = await db.from("customers").select("id, full_name, phone, email").eq("auth_user_id", data.user.id).maybeSingle();
+  const { data: c } = await db.from("jc_customers").select("id, full_name, phone, email").eq("auth_user_id", data.user.id).maybeSingle();
   const { data: orders } = c
-    ? await db.from("orders").select("id, number, status, total, created_at").eq("customer_id", c.id).order("number", { ascending: false }).limit(20)
+    ? await db.from("jc_orders").select("id, number, status, total, created_at").eq("customer_id", c.id).order("number", { ascending: false }).limit(20)
     : { data: [] };
   return (
     <div className="mx-auto flex max-w-xl flex-col gap-6"><div className="flex flex-col gap-3 rounded-sm bg-mist p-6 text-lg">

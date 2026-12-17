@@ -35,7 +35,7 @@ export async function placeOrder(_prev: CheckoutState, formData: FormData): Prom
   const db = await createServerSupabase();
   if (!db) return { error: "الخدمة غير متاحة حالياً، جرّب بعد قليل", values };
 
-  const { data, error } = await db.rpc("place_order", {
+  const { data, error } = await db.rpc("jc_place_order", {
     p_name: values.name,
     p_phone: values.phone,
     p_city: values.city,

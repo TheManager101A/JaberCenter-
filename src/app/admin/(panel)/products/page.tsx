@@ -10,8 +10,8 @@ export default async function ProductsPage() {
   const staff = await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
   const { data } = await db
-    .from("products")
-    .select("id, name_ar, slug, status, categories(name_ar), product_variants(price, sale_price, stock)")
+    .from("jc_products")
+    .select("id, name_ar, slug, status, categories:jc_categories(name_ar), product_variants:jc_product_variants(price, sale_price, stock)")
     .order("created_at", { ascending: false });
   const rows = (data ?? []) as unknown as {
     id: string; name_ar: string; slug: string; status: string;

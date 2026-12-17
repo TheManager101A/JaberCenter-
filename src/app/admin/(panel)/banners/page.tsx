@@ -9,7 +9,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 async function Content() {
   await requireStaff(["owner"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("banners").select("id, placement, title_ar, image_url, link_url, active").order("sort");
+  const { data } = await db.from("jc_banners").select("id, placement, title_ar, image_url, link_url, active").order("sort");
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <div className="flex flex-col gap-4">

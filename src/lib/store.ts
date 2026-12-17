@@ -13,7 +13,7 @@ type ListRow = {
 };
 
 const LIST_SELECT =
-  "id, slug, name_ar, name_en, is_new, product_variants(price, sale_price, active), product_images(url, sort)";
+  "id, slug, name_ar, name_en, is_new, product_variants:jc_product_variants(price, sale_price, active), product_images:jc_product_images(url, sort)";
 
 function toCard(p: ListRow): StoreProduct {
   const variants = p.product_variants.filter((v) => v.active);
@@ -41,7 +41,7 @@ export async function getLatestProducts(limit = 4): Promise<StoreProduct[]> {
   const db = createPublicClient();
   if (!db) return [];
   const { data, error } = await db
-    .from("products")
+    .from("jc_products")
     .select(LIST_SELECT)
     .eq("status", "published")
     .order("created_at", { ascending: false })
@@ -56,7 +56,7 @@ export async function getCategory(slug: string): Promise<Category | null> {
   const db = createPublicClient();
   if (!db) return null;
   const { data } = await db
-    .from("categories")
+    .from("jc_categories")
     .select("id, slug, name_ar, name_en")
     .eq("slug", slug)
     .eq("active", true)
@@ -70,7 +70,7 @@ export async function getCategoryProducts(categoryId: string): Promise<StoreProd
   const db = createPublicClient();
   if (!db) return [];
   const { data } = await db
-    .from("products")
+    .from("jc_products")
     .select(LIST_SELECT)
     .eq("status", "published")
     .eq("category_id", categoryId)
@@ -84,9 +84,9 @@ export async function getProduct(slug: string): Promise<ProductDetail | null> {
   const db = createPublicClient();
   if (!db) return null;
   const { data } = await db
-    .from("products")
+    .from("jc_products")
     .select(
-      "id, slug, name_ar, name_en, description_ar, description_en, is_new, categories(id, slug, name_ar, name_en), product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images(url, color, sort)",
+      "id, slug, name_ar, name_en, description_ar, description_en, is_new, categories:jc_categories(id, slug, name_ar, name_en), product_variants:jc_product_variants(id, size, color, color_hex, price, sale_price, stock, active), product_images:jc_product_images(url, color, sort)",
     )
     .eq("slug", slug)
     .eq("status", "published")
@@ -146,7 +146,7 @@ export async function getRelatedProducts(categoryId: string | null, excludeId: s
   cacheLife("minutes");
   const db = createPublicClient();
   if (!db) return [];
-  let q = db.from("products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
+  let q = db.from("jc_products").select(LIST_SELECT).eq("status", "published").neq("id", excludeId).limit(4);
   if (categoryId) q = q.eq("category_id", categoryId);
   const { data } = await q;
   return ((data ?? []) as unknown as ListRow[]).map(toCard);
@@ -159,7 +159,7 @@ export async function getAllProducts(): Promise<StoreProduct[]> {
   const db = createPublicClient();
   if (!db) return [];
   const { data } = await db
-    .from("products")
+    .from("jc_products")
     .select(LIST_SELECT)
     .eq("status", "published")
     .order("created_at", { ascending: false });
@@ -174,7 +174,7 @@ export async function searchProducts(term: string): Promise<StoreProduct[]> {
   const safe = term.replace(/[%_,()]/g, " ").trim();
   if (!safe) return [];
   const { data } = await db
-    .from("products")
+    .from("jc_products")
     .select(LIST_SELECT)
     .eq("status", "published")
     .or(`name_ar.ilike.%${safe}%,name_en.ilike.%${safe}%`)
@@ -187,6 +187,6 @@ export async function getProductsByIds(ids: string[]): Promise<StoreProduct[]> {
   cacheLife("minutes");
   const db = createPublicClient();
   if (!db || !ids.length) return [];
-  const { data } = await db.from("products").select(LIST_SELECT).eq("status", "published").in("id", ids.slice(0, 100));
+  const { data } = await db.from("jc_products").select(LIST_SELECT).eq("status", "published").in("id", ids.slice(0, 100));
   return ((data ?? []) as unknown as ListRow[]).map(toCard);
 }

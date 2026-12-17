@@ -10,10 +10,10 @@ export default async function Dashboard() {
   startOfDay.setHours(0, 0, 0, 0);
 
   const [today, fresh, recent, variants] = await Promise.all([
-    db.from("orders").select("total").gte("created_at", startOfDay.toISOString()).not("status", "in", "(cancelled,returned)"),
-    db.from("orders").select("id", { count: "exact", head: true }).eq("status", "new"),
-    db.from("orders").select("id, number, customer_name, total, status, created_at").order("created_at", { ascending: false }).limit(8),
-    db.from("product_variants").select("id, size, color, stock, low_stock_at, products(name_ar)").eq("active", true).order("stock").limit(60),
+    db.from("jc_orders").select("total").gte("created_at", startOfDay.toISOString()).not("status", "in", "(cancelled,returned)"),
+    db.from("jc_orders").select("id", { count: "exact", head: true }).eq("status", "new"),
+    db.from("jc_orders").select("id, number, customer_name, total, status, created_at").order("created_at", { ascending: false }).limit(8),
+    db.from("jc_product_variants").select("id, size, color, stock, low_stock_at, products:jc_products(name_ar)").eq("active", true).order("stock").limit(60),
   ]);
 
   const todayRows = today.data ?? [];

@@ -8,7 +8,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 async function Content() {
   await requireStaff(["owner"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("categories").select("id, name_ar, slug, sort, active").order("sort");
+  const { data } = await db.from("jc_categories").select("id, name_ar, slug, sort, active").order("sort");
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <Card className="overflow-x-auto">

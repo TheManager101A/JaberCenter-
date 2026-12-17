@@ -12,7 +12,7 @@ export async function getStoreSettings(): Promise<StoreSettings> {
   const db = createPublicClient();
   const empty = { deliveryFee: 0, whatsapp: "", phone: "", privacy: "", refund: "" };
   if (!db) return empty;
-  const { data } = await db.from("settings").select("key, value");
+  const { data } = await db.from("jc_settings").select("key, value");
   const s = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   return {
     deliveryFee: Number(s.delivery_fee) || 0,
@@ -28,6 +28,6 @@ export async function getBanners(): Promise<Banner[]> {
   cacheLife("minutes");
   const db = createPublicClient();
   if (!db) return [];
-  const { data } = await db.from("banners").select("id, placement, title_ar, image_url, link_url").eq("active", true).order("sort");
+  const { data } = await db.from("jc_banners").select("id, placement, title_ar, image_url, link_url").eq("active", true).order("sort");
   return (data ?? []).map((b) => ({ id: b.id, placement: b.placement, title: b.title_ar, image: b.image_url, href: b.link_url }));
 }

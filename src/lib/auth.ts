@@ -13,7 +13,7 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const { data: auth } = await db.auth.getUser();
   if (!auth.user) return null;
   const { data } = await db
-    .from("staff")
+    .from("jc_staff")
     .select("id, email, full_name, role, active, must_change_password")
     .eq("auth_user_id", auth.user.id)
     .maybeSingle();

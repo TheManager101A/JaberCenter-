@@ -8,7 +8,7 @@ async function List({ sp }: { sp: Promise<{ q?: string; channel?: string }> }) {
   await requireStaff(["owner", "accountant"]);
   const { q, channel } = await sp;
   const db = await createServerSupabase();
-  let query = db.from("orders").select("id, number, channel, status, customer_name, total, payment_method, created_at").order("number", { ascending: false }).limit(200);
+  let query = db.from("jc_orders").select("id, number, channel, status, customer_name, total, payment_method, created_at").order("number", { ascending: false }).limit(200);
   if (channel === "pos" || channel === "online") query = query.eq("channel", channel);
   const n = Number((q ?? "").replace(/\D/g, ""));
   if (q && n) query = query.eq("number", n);

@@ -15,8 +15,8 @@ async function Invoice({ params }: { params: Promise<{ id: string }> }) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await createServerSupabase();
   const [{ data: o }, { data: items }] = await Promise.all([
-    db.from("orders").select("*").eq("id", id).maybeSingle(),
-    db.from("order_items").select("id, product_name, size, color, qty, unit_price").eq("order_id", id),
+    db.from("jc_orders").select("*").eq("id", id).maybeSingle(),
+    db.from("jc_order_items").select("id, product_name, size, color, qty, unit_price").eq("order_id", id),
   ]);
   if (!o) notFound();
   return (

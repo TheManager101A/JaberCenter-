@@ -8,7 +8,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 async function Content() {
   await requireStaff(["owner"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("settings").select("key, value");
+  const { data } = await db.from("jc_settings").select("key, value");
   const s = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
   const txt = (k: string) => (typeof s[k] === "string" ? (s[k] as string) : s[k] == null ? "" : String(s[k]));
   return (

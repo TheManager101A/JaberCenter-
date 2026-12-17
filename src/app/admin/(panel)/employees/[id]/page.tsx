@@ -15,8 +15,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const db = await createServerSupabase();
   const since = new Date(); since.setDate(since.getDate() - 62);
   const [{ data: e }, { data: att }] = await Promise.all([
-    db.from("employees").select("id, full_name, phone, job_title, hourly_rate, monthly_salary, active").eq("id", id).maybeSingle(),
-    db.from("attendance").select("id, check_in, check_out, note").eq("employee_id", id).gte("check_in", since.toISOString()).order("check_in", { ascending: false }).limit(200),
+    db.from("jc_employees").select("id, full_name, phone, job_title, hourly_rate, monthly_salary, active").eq("id", id).maybeSingle(),
+    db.from("jc_attendance").select("id, check_in, check_out, note").eq("employee_id", id).gte("check_in", since.toISOString()).order("check_in", { ascending: false }).limit(200),
   ]);
   if (!e) notFound();
   return (

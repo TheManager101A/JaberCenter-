@@ -7,7 +7,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 async function Content() {
   await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("purchases").select("id, number, total, note, created_at, suppliers(name)").order("number", { ascending: false }).limit(100);
+  const { data } = await db.from("jc_purchases").select("id, number, total, note, created_at, suppliers:jc_suppliers(name)").order("number", { ascending: false }).limit(100);
   return (
     <Card className="overflow-x-auto">
       <table className="w-full min-w-[560px]"><thead><tr><th className={th}>رقم</th><th className={th}>التاريخ</th><th className={th}>المورد</th><th className={th}>الإجمالي</th><th className={th}>ملاحظة</th></tr></thead>

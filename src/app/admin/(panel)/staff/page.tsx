@@ -9,9 +9,9 @@ async function Content() {
   const me = await requireStaff(["owner"]);
   const db = await createServerSupabase();
   const [{ data: staff }, { data: custs }, { data: ords }] = await Promise.all([
-    db.from("staff").select("id, email, full_name, role, active, must_change_password, created_at").order("created_at"),
-    db.from("customers").select("id, full_name, phone, email, created_at").order("created_at", { ascending: false }).limit(1000),
-    db.from("orders").select("customer_id, total, created_at, status").not("customer_id", "is", null).limit(10000),
+    db.from("jc_staff").select("id, email, full_name, role, active, must_change_password, created_at").order("created_at"),
+    db.from("jc_customers").select("id, full_name, phone, email, created_at").order("created_at", { ascending: false }).limit(1000),
+    db.from("jc_orders").select("customer_id, total, created_at, status").not("customer_id", "is", null).limit(10000),
   ]);
   const agg = new Map<string, { n: number; sum: number; last: string }>();
   for (const o of ords ?? []) {

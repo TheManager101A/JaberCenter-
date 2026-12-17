@@ -7,7 +7,7 @@ export default async function OrdersPage() {
   await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
   const { data } = await db
-    .from("orders")
+    .from("jc_orders")
     .select("id, number, customer_name, customer_phone, city, total, status, channel, created_at")
     .order("created_at", { ascending: false })
     .limit(200);

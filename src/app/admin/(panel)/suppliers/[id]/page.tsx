@@ -12,7 +12,7 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const db = await createServerSupabase();
-  const { data: s } = await db.from("suppliers").select("id, name, phone, notes, active").eq("id", id).maybeSingle();
+  const { data: s } = await db.from("jc_suppliers").select("id, name, phone, notes, active").eq("id", id).maybeSingle();
   if (!s) notFound();
   return (
     <div className="flex max-w-2xl flex-col gap-6">

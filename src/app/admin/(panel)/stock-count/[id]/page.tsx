@@ -15,8 +15,8 @@ async function Content({ params }: { params: Promise<{ id: string }> }) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await createServerSupabase();
   const [{ data: c }, { data: rows }] = await Promise.all([
-    db.from("stock_counts").select("id, number, status, note").eq("id", id).maybeSingle(),
-    db.from("stock_count_items").select("variant_id, expected, counted, product_variants(size, color, barcode, products(name_ar))").eq("count_id", id),
+    db.from("jc_stock_counts").select("id, number, status, note").eq("id", id).maybeSingle(),
+    db.from("jc_stock_count_items").select("variant_id, expected, counted, product_variants:jc_product_variants(size, color, barcode, products:jc_products(name_ar))").eq("count_id", id),
   ]);
   if (!c) notFound();
   const list = ((rows ?? []) as unknown as Row[]).sort((a, b) => a.product_variants.products.name_ar.localeCompare(b.product_variants.products.name_ar, "ar"));

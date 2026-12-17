@@ -31,9 +31,9 @@ export async function findVariants(q: string): Promise<VariantHit[]> {
   const term = q.trim().replace(/[%_]/g, "").slice(0, 60);
   if (!term) return [];
   const db = await createServerSupabase();
-  const cols = "id, size, color, stock, cost_avg, products!inner(name_ar)";
-  const a = await db.from("product_variants").select(cols).eq("barcode", term).limit(5);
-  const b = a.data?.length ? a : await db.from("product_variants").select(cols).ilike("products.name_ar", `%${term}%`).limit(30);
+  const cols = "id, size, color, stock, cost_avg, products:jc_products!inner(name_ar)";
+  const a = await db.from("jc_product_variants").select(cols).eq("barcode", term).limit(5);
+  const b = a.data?.length ? a : await db.from("jc_product_variants").select(cols).ilike("products.name_ar", `%${term}%`).limit(30);
   return ((b.data ?? []) as unknown as { id: string; size: string | null; color: string | null; stock: number; cost_avg: number; products: { name_ar: string } }[]).map((v) => ({
     variantId: v.id, name: v.products.name_ar, size: v.size, color: v.color, stock: v.stock, cost: Number(v.cost_avg),
   }));
@@ -44,7 +44,7 @@ export async function addSupplier(_p: FS, fd: FormData): Promise<FS> {
   await guard(MANAGERS);
   if (!str(fd, "name")) return { error: "اكتب اسم المورد" };
   const db = await createServerSupabase();
-  const { error } = await db.from("suppliers").insert({ name: str(fd, "name"), phone: str(fd, "phone") || null, notes: str(fd, "notes") || null });
+  const { error } = await db.from("jc_suppliers").insert({ name: str(fd, "name"), phone: str(fd, "phone") || null, notes: str(fd, "notes") || null });
   if (error) return fail(error);
   revalidatePath("/admin/suppliers");
   return { ok: "تمت إضافة المورد" };
@@ -63,21 +63,21 @@ export async function createGoodsForPurchase(fd: FormData): Promise<FS & { lines
   if (parsed.error) return { error: parsed.error };
   if (parsed.rows.some((r) => r.qty < 1)) return { error: "اكتب كمية أكبر من صفر لكل مقاس، أو احذف السطر" };
   const db = await createServerSupabase();
-  const { data: product, error } = await db.from("products")
+  const { data: product, error } = await db.from("jc_products")
     .insert({ name_ar: name, slug: `p-${randomUUID().slice(0, 8)}`, category_id: str(fd, "category_id") || null, status: "draft", is_new: true })
     .select("id").single();
   if (error || !product) return fail(error);
-  const { data: made, error: vErr } = await db.from("product_variants").insert(
+  const { data: made, error: vErr } = await db.from("jc_product_variants").insert(
     parsed.rows.map((r) => ({ product_id: product.id, size: r.size, color: r.color, barcode: r.barcode, price, cost_avg: cost, stock: 0 })),
   ).select("id, size, color");
   if (vErr || !made) {
-    await db.from("products").delete().eq("id", product.id);
+    await db.from("jc_products").delete().eq("id", product.id);
     return fail(vErr, { product_variants_barcode_key: "أحد الباركودات مستخدم لصنف ثاني" });
   }
   const img = fd.get("image");
   if (img instanceof File && img.size > 0 && !imageError(img)) {
     const up = await storeImage(db, img, product.id);
-    if (up.url) await db.from("product_images").insert({ product_id: product.id, url: up.url, sort: 0 });
+    if (up.url) await db.from("jc_product_images").insert({ product_id: product.id, url: up.url, sort: 0 });
   }
   const qtyBy = new Map(parsed.rows.map((r) => [`${r.size}|${r.color ?? ""}`, r.qty]));
   revalidatePath("/admin/products");
@@ -91,7 +91,7 @@ export async function receivePurchase(supplier: string | null, note: string, ite
   await guard(MANAGERS);
   if (!items.length) return { error: "أضف صنف واحد على الأقل" };
   const db = await createServerSupabase();
-  const { data, error } = await db.rpc("receive_purchase", {
+  const { data, error } = await db.rpc("jc_receive_purchase", {
     p_supplier: supplier || null, p_note: note,
     p_items: items.map((i) => ({ variant_id: i.variantId, qty: i.qty, unit_cost: i.cost })),
   });
@@ -105,7 +105,7 @@ export async function receivePurchase(supplier: string | null, note: string, ite
 export async function startCount(_p: FS, fd: FormData): Promise<FS> {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  const { data, error } = await db.rpc("start_stock_count", { p_note: str(fd, "note"), p_category: str(fd, "category") || null });
+  const { data, error } = await db.rpc("jc_start_stock_count", { p_note: str(fd, "note"), p_category: str(fd, "category") || null });
   if (error) return fail(error, { count_already_open: "في جرد مفتوح، أغلقه أولاً" });
   revalidatePath("/admin/stock-count");
   return { ok: String(data) };
@@ -114,13 +114,13 @@ export async function saveCountLine(fd: FormData) {
   await guard(MANAGERS);
   const v = str(fd, "counted");
   const db = await createServerSupabase();
-  await db.rpc("save_count_line", { p_count: str(fd, "count"), p_variant: str(fd, "variant"), p_counted: v === "" ? null : Math.floor(Number(v)) });
+  await db.rpc("jc_save_count_line", { p_count: str(fd, "count"), p_variant: str(fd, "variant"), p_counted: v === "" ? null : Math.floor(Number(v)) });
   revalidatePath(`/admin/stock-count/${str(fd, "count")}`);
 }
 export async function closeCount(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  await db.rpc("close_stock_count", { p_count: str(fd, "count") });
+  await db.rpc("jc_close_stock_count", { p_count: str(fd, "count") });
   revalidatePath("/admin/stock-count");
   revalidatePath(`/admin/stock-count/${str(fd, "count")}`);
   revalidatePath("/admin/products");
@@ -130,7 +130,7 @@ export async function closeCount(fd: FormData) {
 export async function openRegister(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner", "cashier"]);
   const db = await createServerSupabase();
-  const { error } = await db.rpc("open_cash_session", { p_opening: num(fd, "opening") || 0 });
+  const { error } = await db.rpc("jc_open_cash_session", { p_opening: num(fd, "opening") || 0 });
   if (error) return fail(error, { one_open_session: "الصندوق مفتوح أصلاً" });
   revalidatePath("/admin/pos");
   return { ok: "تم فتح الصندوق" };
@@ -139,7 +139,7 @@ export async function closeRegister(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner", "cashier"]);
   if (str(fd, "counted") === "") return { error: "اكتب المبلغ الفعلي اللي بالصندوق" };
   const db = await createServerSupabase();
-  const { data, error } = await db.rpc("close_cash_session", { p_counted: num(fd, "counted"), p_note: str(fd, "note") });
+  const { data, error } = await db.rpc("jc_close_cash_session", { p_counted: num(fd, "counted"), p_note: str(fd, "note") });
   if (error) return fail(error, { no_open_session: "ما في صندوق مفتوح" });
   const r = data?.[0];
   revalidatePath("/admin/pos");
@@ -149,7 +149,7 @@ export async function closeRegister(_p: FS, fd: FormData): Promise<FS> {
 export async function cashStatus() {
   await guard(["owner", "cashier"]);
   const db = await createServerSupabase();
-  const { data } = await db.rpc("my_cash_status");
+  const { data } = await db.rpc("jc_my_cash_status");
   const r = data?.[0];
   return r ? { opening: Number(r.opening_cash), sales: Number(r.cash_sales), since: String(r.opened_at) } : null;
 }
@@ -159,7 +159,7 @@ export async function addEmployee(_p: FS, fd: FormData): Promise<FS> {
   await guard(MANAGERS);
   if (!str(fd, "name")) return { error: "اكتب اسم الموظف" };
   const db = await createServerSupabase();
-  const { error } = await db.from("employees").insert({
+  const { error } = await db.from("jc_employees").insert({
     full_name: str(fd, "name"), phone: str(fd, "phone") || null, job_title: str(fd, "title") || null,
     hourly_rate: num(fd, "hourly") || 0, monthly_salary: num(fd, "salary") || 0,
   });
@@ -170,21 +170,21 @@ export async function addEmployee(_p: FS, fd: FormData): Promise<FS> {
 export async function toggleEmployee(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  await db.from("employees").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
+  await db.from("jc_employees").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/employees");
 }
 export async function checkIn(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
   const id = str(fd, "id");
-  const { data } = await db.from("attendance").select("id").eq("employee_id", id).is("check_out", null).limit(1);
-  if (!data?.length) await db.from("attendance").insert({ employee_id: id });
+  const { data } = await db.from("jc_attendance").select("id").eq("employee_id", id).is("check_out", null).limit(1);
+  if (!data?.length) await db.from("jc_attendance").insert({ employee_id: id });
   revalidatePath("/admin/attendance");
 }
 export async function checkOut(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  await db.from("attendance").update({ check_out: new Date().toISOString() }).eq("employee_id", str(fd, "id")).is("check_out", null);
+  await db.from("jc_attendance").update({ check_out: new Date().toISOString() }).eq("employee_id", str(fd, "id")).is("check_out", null);
   revalidatePath("/admin/attendance");
 }
 export async function updateEmployee(_p: FS, fd: FormData): Promise<FS> {
@@ -193,7 +193,7 @@ export async function updateEmployee(_p: FS, fd: FormData): Promise<FS> {
   const hourly = num(fd, "hourly"), salary = num(fd, "salary");
   if (!(hourly >= 0) || !(salary >= 0)) return { error: "الأجر والراتب لازم يكونوا أرقام صحيحة" };
   const db = await createServerSupabase();
-  const { error } = await db.from("employees").update({
+  const { error } = await db.from("jc_employees").update({
     full_name: str(fd, "name"), phone: str(fd, "phone") || null, job_title: str(fd, "title") || null,
     hourly_rate: hourly, monthly_salary: salary, active: str(fd, "active") === "true",
   }).eq("id", str(fd, "id"));
@@ -216,7 +216,7 @@ export async function addAttendance(_p: FS, fd: FormData): Promise<FS> {
   const t = parseTimes(fd);
   if (t.error) return { error: t.error };
   const db = await createServerSupabase();
-  const { error } = await db.from("attendance").insert({ employee_id: str(fd, "employee"), check_in: t.in, check_out: t.out, note: str(fd, "note") || null });
+  const { error } = await db.from("jc_attendance").insert({ employee_id: str(fd, "employee"), check_in: t.in, check_out: t.out, note: str(fd, "note") || null });
   if (error) return fail(error);
   revalidatePath("/admin/employees", "layout");
   return { ok: "تمت إضافة الدوام" };
@@ -226,7 +226,7 @@ export async function updateAttendance(_p: FS, fd: FormData): Promise<FS> {
   const t = parseTimes(fd);
   if (t.error) return { error: t.error };
   const db = await createServerSupabase();
-  const { error } = await db.from("attendance").update({ check_in: t.in, check_out: t.out, note: str(fd, "note") || null }).eq("id", str(fd, "id"));
+  const { error } = await db.from("jc_attendance").update({ check_in: t.in, check_out: t.out, note: str(fd, "note") || null }).eq("id", str(fd, "id"));
   if (error) return fail(error);
   revalidatePath("/admin/employees", "layout");
   return { ok: "تم تعديل الدوام" };
@@ -234,14 +234,14 @@ export async function updateAttendance(_p: FS, fd: FormData): Promise<FS> {
 export async function deleteAttendance(fd: FormData) {
   await guard(MANAGERS);
   const db = await createServerSupabase();
-  await db.from("attendance").delete().eq("id", str(fd, "id"));
+  await db.from("jc_attendance").delete().eq("id", str(fd, "id"));
   revalidatePath("/admin/employees", "layout");
 }
 export async function updateSupplier(_p: FS, fd: FormData): Promise<FS> {
   await guard(MANAGERS);
   if (!str(fd, "name")) return { error: "اكتب اسم المورد" };
   const db = await createServerSupabase();
-  const { error } = await db.from("suppliers").update({
+  const { error } = await db.from("jc_suppliers").update({
     name: str(fd, "name"), phone: str(fd, "phone") || null, notes: str(fd, "notes") || null, active: str(fd, "active") === "true",
   }).eq("id", str(fd, "id"));
   if (error) return fail(error);
@@ -260,7 +260,7 @@ export async function saveSettings(_p: FS, fd: FormData): Promise<FS> {
     { key: "privacy_policy", value: String(fd.get("privacy_policy") ?? "") },
     { key: "refund_policy", value: String(fd.get("refund_policy") ?? "") },
   ];
-  const { error } = await db.from("settings").upsert(rows);
+  const { error } = await db.from("jc_settings").upsert(rows);
   if (error) return fail(error);
   revalidatePath("/", "layout");
   return { ok: "تم حفظ الإعدادات" };
@@ -270,7 +270,7 @@ export async function saveCategory(_p: FS, fd: FormData): Promise<FS> {
   const slug = str(fd, "slug").toLowerCase();
   if (!str(fd, "name") || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(slug)) return { error: "اكتب الاسم والرابط (إنجليزي وشرطات)" };
   const db = await createServerSupabase();
-  const { error } = await db.from("categories").insert({ name_ar: str(fd, "name"), slug, sort: Math.floor(num(fd, "sort")) || 0 });
+  const { error } = await db.from("jc_categories").insert({ name_ar: str(fd, "name"), slug, sort: Math.floor(num(fd, "sort")) || 0 });
   if (error) return fail(error, { duplicate: "الرابط مستخدم" });
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
@@ -279,7 +279,7 @@ export async function saveCategory(_p: FS, fd: FormData): Promise<FS> {
 export async function toggleCategory(fd: FormData) {
   await guard(["owner"]);
   const db = await createServerSupabase();
-  await db.from("categories").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
+  await db.from("jc_categories").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/categories");
   revalidatePath("/", "layout");
 }
@@ -291,7 +291,7 @@ export async function saveBanner(_p: FS, fd: FormData): Promise<FS> {
   const db = await createServerSupabase();
   const up = await storeImage(db, file as File, "banners");
   if (!up.url) return { error: up.error };
-  const { error } = await db.from("banners").insert({ placement: str(fd, "placement") === "promo" ? "promo" : "hero", title_ar: str(fd, "title") || null, link_url: str(fd, "link") || null, image_url: up.url, sort: Math.floor(num(fd, "sort")) || 0 });
+  const { error } = await db.from("jc_banners").insert({ placement: str(fd, "placement") === "promo" ? "promo" : "hero", title_ar: str(fd, "title") || null, link_url: str(fd, "link") || null, image_url: up.url, sort: Math.floor(num(fd, "sort")) || 0 });
   if (error) return fail(error);
   revalidatePath("/admin/banners");
   revalidatePath("/");
@@ -301,12 +301,12 @@ export async function toggleBanner(fd: FormData) {
   await guard(["owner"]);
   const db = await createServerSupabase();
   if (str(fd, "delete") === "1") {
-    const { data: b } = await db.from("banners").select("image_url").eq("id", str(fd, "id")).maybeSingle();
-    const marker = "/object/public/products/";
-    if (b?.image_url?.includes(marker)) await db.storage.from("products").remove([decodeURIComponent(b.image_url.split(marker)[1])]);
-    await db.from("banners").delete().eq("id", str(fd, "id"));
+    const { data: b } = await db.from("jc_banners").select("image_url").eq("id", str(fd, "id")).maybeSingle();
+    const marker = "/object/public/jc-products/";
+    if (b?.image_url?.includes(marker)) await db.storage.from("jc-products").remove([decodeURIComponent(b.image_url.split(marker)[1])]);
+    await db.from("jc_banners").delete().eq("id", str(fd, "id"));
   }
-  else await db.from("banners").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
+  else await db.from("jc_banners").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/banners");
   revalidatePath("/");
 }
@@ -316,7 +316,7 @@ export async function updateProduct(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
   if (!str(fd, "name")) return { error: "اكتب اسم المنتج" };
   const db = await createServerSupabase();
-  const { error } = await db.from("products").update({
+  const { error } = await db.from("jc_products").update({
     name_ar: str(fd, "name"), description_ar: str(fd, "description") || null, category_id: str(fd, "category") || null,
     is_new: fd.get("is_new") === "on", updated_at: new Date().toISOString(),
   }).eq("id", str(fd, "id"));
@@ -334,8 +334,8 @@ export async function uploadImage(_p: FS, fd: FormData): Promise<FS> {
   const db = await createServerSupabase();
   const up = await storeImage(db, file as File, id);
   if (!up.url) return { error: up.error };
-  const { count } = await db.from("product_images").select("id", { count: "exact", head: true }).eq("product_id", id);
-  const { error } = await db.from("product_images").insert({ product_id: id, url: up.url, sort: count ?? 0, color: str(fd, "color") || null });
+  const { count } = await db.from("jc_product_images").select("id", { count: "exact", head: true }).eq("product_id", id);
+  const { error } = await db.from("jc_product_images").insert({ product_id: id, url: up.url, sort: count ?? 0, color: str(fd, "color") || null });
   if (error) return fail(error);
   revalidatePath(`/admin/products/${id}`);
   revalidatePath("/", "layout");
@@ -345,9 +345,9 @@ export async function deleteImage(fd: FormData) {
   await guard(["owner"]);
   const db = await createServerSupabase();
   const url = str(fd, "url");
-  const marker = "/object/public/products/";
-  if (url.includes(marker)) await db.storage.from("products").remove([decodeURIComponent(url.split(marker)[1])]);
-  await db.from("product_images").delete().eq("id", str(fd, "id"));
+  const marker = "/object/public/jc-products/";
+  if (url.includes(marker)) await db.storage.from("jc-products").remove([decodeURIComponent(url.split(marker)[1])]);
+  await db.from("jc_product_images").delete().eq("id", str(fd, "id"));
   revalidatePath(`/admin/products/${str(fd, "product")}`);
   revalidatePath("/", "layout");
 }
@@ -358,7 +358,7 @@ export async function addVariants(_p: FS, fd: FormData): Promise<FS> {
   const parsed = parseVariantRows(fd);
   if (parsed.error) return { error: parsed.error };
   const db = await createServerSupabase();
-  const { error } = await db.from("product_variants").insert(parsed.rows.map((r) => ({
+  const { error } = await db.from("jc_product_variants").insert(parsed.rows.map((r) => ({
     product_id: str(fd, "id"), size: r.size, color: r.color, barcode: r.barcode, price,
     sale_price: str(fd, "sale") ? num(fd, "sale") : null, stock: r.qty,
   })));
@@ -374,7 +374,7 @@ export async function createStaff(_p: FS, fd: FormData): Promise<FS> {
   const role = str(fd, "role");
   if (!["owner", "accountant", "cashier"].includes(role) || !str(fd, "name")) return { error: "عبّي الاسم والدور" };
   const db = await createServerSupabase();
-  const { error } = await db.rpc("create_staff", { p_email: str(fd, "email"), p_name: str(fd, "name"), p_role: role, p_password: str(fd, "password") });
+  const { error } = await db.rpc("jc_create_staff", { p_email: str(fd, "email"), p_name: str(fd, "name"), p_role: role, p_password: str(fd, "password") });
   if (error) return fail(error, STAFF_ERR);
   revalidatePath("/admin/staff");
   return { ok: "تم إنشاء الحساب. بيغيّر كلمة السر عند أول دخول." };
@@ -382,7 +382,7 @@ export async function createStaff(_p: FS, fd: FormData): Promise<FS> {
 export async function resetStaffPassword(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
   const db = await createServerSupabase();
-  const { error } = await db.rpc("reset_staff_password", { p_staff: str(fd, "id"), p_password: str(fd, "password") });
+  const { error } = await db.rpc("jc_reset_staff_password", { p_staff: str(fd, "id"), p_password: str(fd, "password") });
   if (error) return fail(error, STAFF_ERR);
   revalidatePath("/admin/staff");
   return { ok: "تم تعيين كلمة سر مؤقتة" };
@@ -390,7 +390,7 @@ export async function resetStaffPassword(_p: FS, fd: FormData): Promise<FS> {
 export async function changeStaffEmail(_p: FS, fd: FormData): Promise<FS> {
   await guard(["owner"]);
   const db = await createServerSupabase();
-  const { error } = await db.rpc("update_staff_email", { p_staff: str(fd, "id"), p_email: str(fd, "email") });
+  const { error } = await db.rpc("jc_update_staff_email", { p_staff: str(fd, "id"), p_email: str(fd, "email") });
   if (error) return fail(error, STAFF_ERR);
   revalidatePath("/admin/staff");
   return { ok: "تم تغيير الإيميل" };
@@ -399,6 +399,6 @@ export async function toggleStaff(fd: FormData) {
   const me = await guard(["owner"]);
   if (str(fd, "id") === me.id) return;
   const db = await createServerSupabase();
-  await db.from("staff").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
+  await db.from("jc_staff").update({ active: str(fd, "active") === "true" }).eq("id", str(fd, "id"));
   revalidatePath("/admin/staff");
 }

@@ -8,8 +8,8 @@ async function Content() {
   const me = await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
   const [{ data }, { data: cats }] = await Promise.all([
-    db.from("suppliers").select("id, name").eq("active", true).order("name"),
-    db.from("categories").select("id, name_ar").order("sort"),
+    db.from("jc_suppliers").select("id, name").eq("active", true).order("name"),
+    db.from("jc_categories").select("id, name_ar").order("sort"),
   ]);
   return <PurchaseForm suppliers={data ?? []} categories={cats ?? []} canCreate={me.role === "owner"} />;
 }

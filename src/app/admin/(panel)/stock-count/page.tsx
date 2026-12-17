@@ -11,8 +11,8 @@ async function Content() {
   await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
   const [{ data: counts }, { data: cats }] = await Promise.all([
-    db.from("stock_counts").select("id, number, status, note, created_at, closed_at").order("number", { ascending: false }).limit(50),
-    db.from("categories").select("id, name_ar").eq("active", true).order("sort"),
+    db.from("jc_stock_counts").select("id, number, status, note, created_at, closed_at").order("number", { ascending: false }).limit(50),
+    db.from("jc_categories").select("id, name_ar").eq("active", true).order("sort"),
   ]);
   const open = counts?.find((c) => c.status === "open");
   async function start(p: { error?: string; ok?: string }, fd: FormData) {

@@ -18,7 +18,7 @@ export async function customerSignIn(_p: AccState, fd: FormData): Promise<AccSta
     if (staff.mustChangePassword) redirect("/admin/change-password");
     redirect(staff.role === "cashier" ? "/admin/pos" : "/admin");
   }
-  await db.rpc("ensure_customer");
+  await db.rpc("jc_ensure_customer");
   redirect("/account");
 }
 
@@ -33,7 +33,7 @@ export async function customerSignUp(_p: AccState, fd: FormData): Promise<AccSta
   });
   if (error) return { error: "ما قدرت أنشئ الحساب: " + error.message };
   if (data.session) {
-    await db.rpc("ensure_customer");
+    await db.rpc("jc_ensure_customer");
     redirect("/account");
   }
   return { ok: "أرسلنا رابط تأكيد على إيميلك. بعد التأكيد سجّل دخولك." };
@@ -53,7 +53,7 @@ export async function trackOrder(_p: TrackState, fd: FormData): Promise<TrackSta
   const phone = String(fd.get("phone") ?? "");
   if (!n) return { error: "اكتب رقم الطلب" };
   const db = await createServerSupabase();
-  const { data } = await db.rpc("track_order", { p_number: n, p_phone: phone });
+  const { data } = await db.rpc("jc_track_order", { p_number: n, p_phone: phone });
   const r = data?.[0];
   if (!r) return { error: "ما لقينا طلب بهذه البيانات" };
   return { result: { status: LABEL[r.status] ?? r.status, total: Number(r.total), at: new Date(r.created_at).toLocaleDateString("en-GB", { timeZone: "Asia/Jerusalem" }) } };

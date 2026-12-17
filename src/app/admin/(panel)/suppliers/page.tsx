@@ -9,7 +9,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 async function Content() {
   await requireStaff(["owner", "accountant"]);
   const db = await createServerSupabase();
-  const { data } = await db.from("suppliers").select("id, name, phone, notes, active").order("name");
+  const { data } = await db.from("jc_suppliers").select("id, name, phone, notes, active").order("name");
   return (
     <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
       <Card title="قائمة الموردين" className="overflow-x-auto">

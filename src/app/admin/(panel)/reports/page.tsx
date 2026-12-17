@@ -14,9 +14,9 @@ async function Content({ sp }: { sp: Promise<{ days?: string }> }) {
   const since = from.toISOString();
   const db = await createServerSupabase();
   const [{ data: orders }, { data: items }, { data: low }] = await Promise.all([
-    db.from("orders").select("id, channel, total, created_at, status").gte("created_at", since).not("status", "in", "(cancelled,returned)").limit(5000),
-    db.from("order_items").select("order_id, product_name, qty, unit_price, cost_at_sale, orders!inner(created_at, status)").gte("orders.created_at", since).not("orders.status", "in", "(cancelled,returned)").limit(20000),
-    db.from("product_variants").select("id, size, color, stock, low_stock_at, products(name_ar)").eq("active", true).order("stock").limit(15),
+    db.from("jc_orders").select("id, channel, total, created_at, status").gte("created_at", since).not("status", "in", "(cancelled,returned)").limit(5000),
+    db.from("jc_order_items").select("order_id, product_name, qty, unit_price, cost_at_sale, orders:jc_orders!inner(created_at, status)").gte("orders.created_at", since).not("orders.status", "in", "(cancelled,returned)").limit(20000),
+    db.from("jc_product_variants").select("id, size, color, stock, low_stock_at, products:jc_products(name_ar)").eq("active", true).order("stock").limit(15),
   ]);
   const byDay = new Map<string, { online: number; pos: number }>();
   let revenue = 0, online = 0, pos = 0;

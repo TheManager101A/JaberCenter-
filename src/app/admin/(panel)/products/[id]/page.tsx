@@ -18,12 +18,12 @@ async function ProductEdit({ params }: { params: Promise<{ id: string }> }) {
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await createServerSupabase();
   const { data: p } = await db
-    .from("products")
-    .select("id, name_ar, slug, status, description_ar, category_id, is_new, product_variants(id, size, color, price, sale_price, stock, barcode), product_images(id, url, color, sort)")
+    .from("jc_products")
+    .select("id, name_ar, slug, status, description_ar, category_id, is_new, product_variants:jc_product_variants(id, size, color, price, sale_price, stock, barcode), product_images:jc_product_images(id, url, color, sort)")
     .eq("id", id)
     .maybeSingle();
   if (!p) notFound();
-  const { data: cats } = await db.from("categories").select("id, name_ar").order("sort");
+  const { data: cats } = await db.from("jc_categories").select("id, name_ar").order("sort");
   const images = [...p.product_images].sort((a, b) => a.sort - b.sort);
   const variants = [...p.product_variants].sort((a, b) => `${a.color}${a.size}`.localeCompare(`${b.color}${b.size}`));
   const canEdit = staff.role === "owner";
