@@ -1,0 +1,194 @@
+@import "tailwindcss";
+
+/* Self-hosted fonts (no runtime request to Google). */
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tajawal-arabic-400-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/tajawal-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/tajawal-arabic-500-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/tajawal-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tajawal-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: "Tajawal";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/tajawal-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/el-messiri-arabic-600-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/el-messiri-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/el-messiri-arabic-700-normal.woff2") format("woff2");
+  unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face {
+  font-family: "El Messiri";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("/fonts/el-messiri-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face {
+  font-family: "Cinzel";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("/fonts/cinzel-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* Jaber Center design tokens: black and gold from the crown logo, warm ivory for reading areas.
+   Token names are shared with the admin system; their values carry the JC identity. */
+@theme inline {
+  --color-brand: #c49848;
+  --color-brand-deep: #a57c33;
+  --color-navy: #14120e;
+  --color-sky: #efe6d2;
+  --color-mist: #f7f2e8;
+  --color-orange: #c49848;
+  --color-orange-deep: #a57c33;
+  --color-peach: #f1e7d3;
+  --color-ink: #14120e;
+  --color-muted: #5e564a;
+  --color-line: #e6dcc8;
+  --color-noir: #0e0d0b;
+  --color-coal: #1a1814;
+  --color-gold: #c49848;
+  --color-gold-soft: #e2c07a;
+  --color-ivory: #f4ecdb;
+  --color-sand: #a99d86;
+  --font-sans: "Tajawal", system-ui, sans-serif;
+  --font-display: "El Messiri", "Tajawal", system-ui, serif;
+  --font-latin: "Cinzel", "El Messiri", serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fbf8f2;
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+a,
+button {
+  -webkit-tap-highlight-color: transparent;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-orange);
+  outline-offset: 2px;
+}
+
+@media print {
+  body * { visibility: hidden; }
+  #receipt, #receipt * { visibility: visible; }
+  #receipt { position: absolute; inset: 0 auto auto 0; width: 80mm; }
+}
+
+/* Shared buttons: one shape, one size scale, one hover behaviour across store and admin. */
+@layer components {
+  .btn {
+    @apply inline-flex cursor-pointer select-none items-center justify-center gap-2 rounded-[3px] border border-transparent px-7 py-2.5 text-center text-base font-bold leading-6 transition duration-150 hover:-translate-y-px active:translate-y-0 disabled:cursor-not-allowed disabled:opacity-60 disabled:hover:translate-y-0;
+  }
+  .btn-primary {
+    @apply bg-gold text-noir shadow-sm hover:bg-gold-soft hover:shadow-md;
+  }
+  .btn-secondary {
+    @apply border-brand bg-transparent text-navy hover:bg-brand hover:text-white;
+  }
+  .btn-dark {
+    @apply bg-navy text-white hover:bg-brand-deep;
+  }
+  .btn-soft {
+    @apply bg-sky text-navy hover:bg-brand hover:text-white;
+  }
+  .btn-light {
+    @apply border-gold bg-transparent text-gold-soft hover:bg-gold hover:text-noir;
+  }
+  .btn-sm {
+    @apply px-4 py-1 text-sm leading-5;
+  }
+  .btn-lg {
+    @apply px-9 py-3.5 text-lg;
+  }
+  .btn-block {
+    @apply w-full;
+  }
+}
+
+/* Small caps-style Latin label used above section titles (SINCE 1992, NEW ARRIVALS…). */
+.eyebrow {
+  font-family: var(--font-latin);
+  font-size: 12px;
+  letter-spacing: 0.42em;
+  color: var(--color-gold);
+  text-transform: uppercase;
+}
+
+@keyframes jc-rise {
+  from { opacity: 0; transform: translateY(14px); }
+}
